@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peminjaman Barang Sekolah - SIJ</title>
+    <style>
+        :root {
+            --royal: #0A21C0;
+            --royal-dark: #0018A8;
+            --royal-soft: #EEF1FF;
+            --lime: #B8F26C;
+            --lime-dark: #A3E635;
+            --bg: #F4F6FB;
+            --surface: #FFFFFF;
+            --text: #1E293B;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --danger: #DC2626;
+            --danger-soft: #FEE2E2;
+            --warning: #D97706;
+            --warning-soft: #FEF3C7;
+            --success: #059669;
+            --success-soft: #D1FAE5;
+            --radius: 14px;
+            --shadow: 0 4px 16px rgba(10, 33, 192, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        /* ============ OPENING SCREEN — BIRU TUA ELEGAN ============ */
+        #openingScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: radial-gradient(circle at 25% 20%, #0b2f8f 0%, #05123a 45%, #020714 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity .9s ease, visibility .9s ease;
+        }
+        #openingScreen.hidden-open {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .bg-stage {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .blue-sweep {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+        .sweep-1 {
+            width: 100vw; height: 60vh; left: -28vw; top: -12vh;
+            background: linear-gradient(135deg, #0040ff 0%, #0a7bff 45%, #36c6ff 80%, transparent 100%);
+            opacity: .8;
+            animation: sweepFloat1 20s ease-in-out infinite alternate;
+        }
+        .sweep-2 {
+            width: 85vw; height: 50vh; right: -28vw; bottom: -12vh;
+            background: linear-gradient(315deg, #002a9e 0%, #0055ff 55%, transparent 92%);
+            opacity: .65;
+            animation: sweepFloat2 24s ease-in-out infinite alternate;
+        }
+        .sweep-3 {
+            width: 55vw; height: 35vh; left: 35vw; top: 35vh;
+            background: radial-gradient(ellipse at center, #0a6bff 0%, #001a66 55%, transparent 82%);
+            opacity: .5; filter: blur(120px);
+            animation: sweepFloat3 16s ease-in-out infinite;
+        }
+        @keyframes sweepFloat1 {
+            0%   { transform: translate(0,0) scale(1) rotate(0deg); }
+            50%  { transform: translate(3.5vw, 2.5vh) scale(1.08) rotate(-3deg); }
+            100% { transform: translate(-2vw, -1.5vh) scale(0.97) rotate(2deg); }
+        }
+        @keyframes sweepFloat2 {
+            0%   { transform: translate(0,0) scale(1); }
+            50%  { transform: translate(-4vw, -3vh) scale(1.1); }
+            100% { transform: translate(2vw, 1.5vh) scale(0.95); }
+        }
+        @keyframes sweepFloat3 {
+            0%, 100% { transform: translate(0,0) scale(1); opacity: .35; }
+            50%      { transform: translate(-3vw,-2.5vh) scale(1.15); opacity: .65; }
+        }
+
+        .contour {
+            position: absolute; inset: 0;
+            border: 1px solid rgba(90, 160, 255, 0.10);
+            border-radius: 50%; pointer-events: none;
+        }
+        .contour-1 { width:130vw; height:80vh; left:-20vw; top:-20vh; animation: contourSpin 45s linear infinite; }
+        .contour-2 { width:90vw; height:60vh; right:-30vw; bottom:-20vh; border-color: rgba(90,160,255,.08); animation: contourSpin 60s linear infinite reverse; }
+        .contour-3 { width:55vw; height:55vw; left:30vw; top:15vh; border-color: rgba(110,180,255,.06); animation: contourPulse 22s ease-in-out infinite; }
+        @keyframes contourSpin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+        @keyframes contourPulse { 0%,100%{transform:scale(1) rotate(0)} 50%{transform:scale(1.08) rotate(15deg)} }
+
+        .spark {
+            position: absolute; width: 4px; height: 4px;
+            background: #cfe9ff; border-radius: 50%;
+            box-shadow: 0 0 10px #4db8ff, 0 0 22px #0055ff;
+            opacity: .55;
+            animation: sparkFloat 11s linear infinite;
+        }
+        @keyframes sparkFloat {
+            0%   { transform: translateY(0) scale(1); opacity: 0; }
+            15%  { opacity: .9; }
+            100% { transform: translateY(-45vh) scale(1.4); opacity: 0; }
+        }
+
+        /* Konten opening */
+        .opening-content {
+            position: relative; z-index: 5;
+            width: 100%; max-width: 520px;
+            padding: 34px 26px;
+            text-align: center; color: #e9f3ff;
+            animation: contentRise 1.1s cubic-bezier(.16,1,.3,1);
+        }
+        @keyframes contentRise {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Kartu Logo SIJ */
+        .logo-card {
+            width: 190px;
+            margin: 0 auto 18px;
+            padding: 18px 12px 14px;
+            border-radius: 22px;
+            background: linear-gradient(160deg, #1a7be8 0%, #0d4bb5 55%, #052a75 100%);
+            box-shadow:
+                0 18px 45px rgba(0, 60, 200, 0.55),
+                inset 0 1px 0 rgba(255,255,255,0.25);
+            border: 1px solid rgba(140, 200, 255, 0.35);
+            animation: logoBob 3.8s ease-in-out infinite;
+        }
+        @keyframes logoBob {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-6px); }
+        }
+
+        .opening-logo {
+            width: 118px; height: 118px;
+            margin: 0 auto 10px;
+            display: block;
+            border-radius: 50%;
+            background: #fff;
+            padding: 4px;
+            box-shadow: 0 0 0 2px rgba(184, 242, 108, .85), 0 8px 22px rgba(0, 20, 90, .55);
+        }
+        .logo-card-caption {
+            font-size: 9.5px;
+            letter-spacing: 2.2px;
+            font-weight: 800;
+            color: #d9ecff;
+            text-transform: uppercase;
+            line-height: 1.35;
+        }
+
+        .welcome-badge {
+            display: inline-block;
+            font-size: 11px; letter-spacing: 3px;
+            text-transform: uppercase; color: #9cc4ff;
+            margin-bottom: 8px; font-weight: 700;
+        }
+
+        .welcome-title {
+            font-size: clamp(40px, 10vw, 88px);
+            font-weight: 900; letter-spacing: 4px; line-height: 1;
+            color: transparent;
+            -webkit-text-stroke: 2px rgba(190, 225, 255, 0.9);
+            text-shadow: 0 0 24px rgba(60,150,255,.6), 0 0 65px rgba(0,80,255,.4);
+            margin-bottom: 10px;
+            animation: titleGlow 4s ease-in-out infinite;
+        }
+        @keyframes titleGlow {
+            0%,100% { text-shadow: 0 0 24px rgba(60,150,255,.55), 0 0 65px rgba(0,80,255,.35); }
+            50%     { text-shadow: 0 0 36px rgba(110,200,255,.85), 0 0 95px rgba(0,90,255,.55); }
+        }
+
+        .welcome-subtitle {
+            font-size: 13px; color: #b3cdf2;
+            max-width: 420px; margin: 0 auto 22px;
+            line-height: 1.6;
+        }
+
+        .opening-label {
+            display: block; text-align: left;
+            color: #cfe3ff; font-size: 12px; font-weight: 700;
+            margin-bottom: 6px; letter-spacing: .3px;
+        }
+
+        .opening-input {
+            width: 100%; padding: 14px 16px;
+            border-radius: 999px;
+            border: 1.5px solid rgba(120,190,255,.4);
+            background: rgba(255,255,255,.07);
+            color: #fff; font-size: 15px; font-weight: 600;
+            outline: none; transition: all .2s; text-align: center;
+        }
+        .opening-input::placeholder { color: rgba(255,255,255,.42); font-weight: 400; }
+        .opening-input:focus {
+            border-color: #7fd0ff; background: rgba(255,255,255,.12);
+            box-shadow: 0 0 0 4px rgba(90,170,255,.24);
+        }
+
+        .opening-btn {
+            width: 100%; margin-top: 16px; padding: 15px;
+            border-radius: 999px; border: none;
+            background: #fff; color: #021028;
+            font-size: 15px; font-weight: 900; letter-spacing: 1.2px;
+            cursor: pointer;
+            transition: transform .15s, box-shadow .2s;
+            box-shadow: 0 10px 30px rgba(120,190,255,.45);
+            animation: btnPulse 2.6s ease-in-out infinite;
+        }
+        @keyframes btnPulse {
+            0%,100% { box-shadow: 0 10px 30px rgba(120,190,255,.35); }
+            50%     { box-shadow: 0 16px 44px rgba(120,190,255,.7); }
+        }
+        .opening-btn:hover { transform: translateY(-2px); }
+        .opening-btn:active { transform: scale(.96); }
+
+        .opening-note {
+            margin-top: 14px; color: rgba(200,225,255,.55); font-size: 11px;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--royal-dark), var(--royal));
+            color: #fff; padding: 14px 16px;
+            position: sticky; top: 0; z-index: 40;
+            box-shadow: 0 4px 14px rgba(0, 24, 168, 0.25);
+        }
+        .header-inner {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand-logo {
+            width: 48px; height: 48px; border-radius: 50%;
+            object-fit: cover; border: 2px solid var(--lime);
+            background: #fff; flex-shrink: 0;
+        }
+        .brand-text h1 { font-size: 16px; font-weight: 800; line-height: 1.2; letter-spacing: .2px; }
+        .brand-text p {
+            font-size: 12px; color: var(--lime); font-weight: 600;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60vw;
+        }
+
+        .pin-toggle-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 14px; border-radius: 999px;
+            border: 1.5px solid rgba(255,255,255,.35);
+            background: rgba(255,255,255,.12); color: #fff;
+            font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s;
+        }
+        .pin-toggle-btn.active {
+            background: var(--lime); color: var(--royal-dark); border-color: var(--lime-dark);
+        }
+
+        /* Nav */
+        .nav-wrap { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 76px; z-index: 30; }
+        .nav-tabs {
+            max-width: 1200px; margin: 0 auto; display: flex;
+            overflow-x: auto; gap: 4px; padding: 8px 12px; scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+        .nav-btn {
+            flex: 0 0 auto; padding: 9px 14px; border-radius: 10px;
+            border: none; background: transparent; color: var(--muted);
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            transition: all .15s; white-space: nowrap;
+        }
+        .nav-btn:hover { background: var(--royal-soft); color: var(--royal); }
+        .nav-btn.active { background: var(--royal); color: #fff; }
+
+        /* Container */
+        .container { max-width: 1200px; margin: 18px auto 0; padding: 0 14px; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Cards & Stats */
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 18px;
+            box-shadow: var(--shadow); margin-bottom: 16px;
+        }
+        .card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+        }
+        .card-title { font-size: 16px; font-weight: 800; color: var(--royal-dark); }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr);
+            gap: 12px; margin-bottom: 16px;
+        }
+        @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+        .stat-card {
+            background: #fff; border-radius: var(--radius); padding: 16px;
+            border: 1px solid var(--border); box-shadow: var(--shadow);
+            border-top: 4px solid var(--royal);
+        }
+        .stat-card.lime { border-top-color: var(--lime-dark); }
+        .stat-card.warning { border-top-color: var(--warning); }
+        .stat-card.danger { border-top-color: var(--danger); }
+        .stat-card.success { border-top-color: var(--success); }
+        .stat-label {
+            font-size: 12px; font-weight: 700; color: var(--muted);
+            text-transform: uppercase; letter-spacing: .4px;
+        }
+        .stat-value { font-size: 28px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; padding: 9px 14px; border-radius: 10px; border: none;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            transition: opacity .15s, transform .1s; text-decoration: none;
+        }
+        .btn:active { transform: scale(.98); }
+        .btn-primary { background: var(--royal); color: #fff; }
+        .btn-primary:hover { background: var(--royal-dark); }
+        .btn-lime { background: var(--lime); color: var(--royal-dark); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+        .btn-outline:hover { background: #F8FAFC; }
+        .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        @media (min-width: 640px) {
+            .form-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+            .form-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+        }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 700; color: var(--text); }
+        .form-control {
+            width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+            border-radius: 10px; font-size: 14px; color: var(--text);
+            background: #fff; outline: none; font-family: inherit;
+        }
+        .form-control:focus { border-color: var(--royal); box-shadow: 0 0 0 3px rgba(10,33,192,.12); }
+        textarea.form-control { min-height: 70px; resize: vertical; }
+
+        /* Photo */
+        .photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .photo-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 6px; padding: 10px 12px; border-radius: 10px;
+            font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
+        }
+        .photo-btn.camera { background: var(--royal); color: #fff; }
+        .photo-btn.gallery { background: #F1F5F9; color: var(--text); border: 1.5px solid var(--border); }
+        .photo-preview-wrap { position: relative; display: inline-block; margin-top: 8px; }
+        .photo-preview {
+            width: 130px; height: 98px; object-fit: cover;
+            border-radius: 10px; border: 1.5px solid var(--border); display: block;
+        }
+        .photo-remove {
+            position: absolute; top: -6px; right: -6px;
+            width: 24px; height: 24px; border-radius: 50%; border: none;
+            background: var(--danger); color: #fff; font-size: 12px;
+            font-weight: 800; cursor: pointer;
+        }
+
+        /* Signature */
+        .sig-box {
+            border: 1.5px dashed #94A3B8; border-radius: 10px;
+            background: #FAFAFA; overflow: hidden; position: relative;
+        }
+        .sig-canvas { width: 100%; height: 150px; display: block; touch-action: none; cursor: crosshair; }
+        .sig-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 10px; background: #F1F5F9;
+            border-top: 1px solid var(--border); font-size: 11px; color: var(--muted);
+        }
+
+        /* Tables */
+        .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 13px; }
+        th, td {
+            padding: 11px 12px; text-align: left;
+            border-bottom: 1px solid var(--border); vertical-align: middle;
+        }
+        th {
+            background: #F8FAFC; color: var(--muted); font-size: 11px;
+            font-weight: 800; text-transform: uppercase; letter-spacing: .4px;
+        }
+        .item-thumb {
+            width: 44px; height: 44px; border-radius: 10px; object-fit: cover;
+            border: 1px solid var(--border); background: var(--royal-soft);
+            display: inline-flex; align-items: center; justify-content: center;
+            color: var(--royal); font-weight: 800; font-size: 12px; flex-shrink: 0;
+        }
+        .flex-row { display: flex; align-items: center; gap: 10px; }
+        .flex-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        /* Badges */
+        .badge {
+            display: inline-block; padding: 4px 10px; border-radius: 999px;
+            font-size: 11px; font-weight: 800; white-space: nowrap;
+        }
+        .badge-dipinjam { background: var(--warning-soft); color: var(--warning); }
+        .badge-terlambat { background: var(--danger-soft); color: var(--danger); }
+        .badge-kembali { background: var(--success-soft); color: var(--success); }
+        .badge-booking { background: var(--royal-soft); color: var(--royal); }
+
+        /* Reminder */
+        .reminder-item {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px;
+            border: 1px solid var(--border); background: #F8FAFC; margin-bottom: 10px;
+        }
+        .reminder-item.late { background: #FEF2F2; border-color: #FECACA; }
+
+        /* Filter */
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .filter-bar .form-control { flex: 1 1 180px; }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15,23,42,.55);
+            z-index: 100; display: none; align-items: center; justify-content: center;
+            padding: 14px; overflow-y: auto;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal {
+            background: #fff; border-radius: 16px; width: 100%; max-width: 580px;
+            max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+        }
+        .modal.sm { max-width: 380px; }
+        .modal-header {
+            padding: 14px 18px; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; background: #fff; z-index: 2;
+        }
+        .modal-title { font-size: 16px; font-weight: 800; color: var(--royal-dark); }
+        .modal-close {
+            width: 32px; height: 32px; border-radius: 50%; border: none;
+            background: #F1F5F9; font-size: 18px; font-weight: 700;
+            cursor: pointer; color: var(--text);
+        }
+        .modal-body { padding: 16px 18px; }
+        .modal-footer {
+            padding: 12px 18px; border-top: 1px solid var(--border);
+            display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+        }
+
+        /* Receipt */
+        .receipt-kop {
+            display: flex; align-items: center; gap: 12px;
+            border-bottom: 2px solid var(--royal); padding-bottom: 10px; margin-bottom: 12px;
+        }
+        .receipt-kop img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; }
+        .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        .evidence-card {
+            border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+            text-align: center; background: #F8FAFC;
+        }
+        .evidence-card img {
+            width: 100%; max-height: 140px; object-fit: cover;
+            border-radius: 8px; margin-top: 6px;
+        }
+
+        /* Toast */
+        #toastContainer {
+            position: fixed; bottom: 18px; right: 18px; z-index: 200;
+            display: flex; flex-direction: column; gap: 8px; max-width: 90vw;
+        }
+        .toast {
+            padding: 11px 16px; border-radius: 10px; color: #fff;
+            font-size: 13px; font-weight: 700; background: #1E293B;
+            box-shadow: 0 8px 20px rgba(0,0,0,.2);
+        }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: var(--warning); }
+
+        .hidden { display: none !important; }
+        .text-muted { color: var(--muted); font-size: 12px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mb-2 { margin-bottom: 8px; }
+
+        .tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .tag-item {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--royal-soft); color: var(--royal-dark);
+            padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+        }
+        .tag-item button {
+            border: none; background: transparent; color: var(--danger);
+            font-weight: 800; cursor: pointer; font-size: 13px;
+        }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .app-header, .nav-wrap, .no-print, #toastContainer, #openingScreen { display: none !important; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            .modal-backdrop.open { position: static; background: #fff; padding: 0; }
+            .modal { box-shadow: none; max-width: 100%; max-height: none; }
+            .modal-header, .modal-footer { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= OPENING SCREEN (BIRU TUA + LOGO SIJ YANG BENAR) ================= -->
+    <div id="openingScreen">
+        <div class="bg-stage">
+            <div class="blue-sweep sweep-1"></div>
+            <div class="blue-sweep sweep-2"></div>
+            <div class="blue-sweep sweep-3"></div>
+            <div class="contour contour-1"></div>
+            <div class="contour contour-2"></div>
+            <div class="contour contour-3"></div>
+            <div class="spark" style="left:12%;bottom:14%;animation-delay:0s;"></div>
+            <div class="spark" style="left:28%;bottom:9%;animation-delay:1.6s;"></div>
+            <div class="spark" style="left:46%;bottom:16%;animation-delay:2.8s;"></div>
+            <div class="spark" style="left:66%;bottom:11%;animation-delay:1s;"></div>
+            <div class="spark" style="left:82%;bottom:18%;animation-delay:3.4s;"></div>
+            <div class="spark" style="left:38%;bottom:7%;animation-delay:4.2s;"></div>
+            <div class="spark" style="left:58%;bottom:20%;animation-delay:2.1s;"></div>
+        </div>
+
+        <div class="opening-content">
+            <!-- KARTU LOGO SIJ -->
+            <div class="logo-card">
+                <svg id="openingLogo" class="opening-logo" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-label="Logo SIJ">
+                    <defs>
+                        <path id="arcTop" d="M 30 130 A 90 90 0 0 1 210 130"/>
+                        <path id="arcBottom" d="M 210 130 A 90 90 0 0 1 30 130"/>
+                    </defs>
+                    <!-- Cincin luar hijau lime -->
+                    <circle cx="120" cy="120" r="116" fill="#B8F26C"/>
+                    <!-- Lingkaran biru tua -->
+                    <circle cx="120" cy="120" r="82" fill="#0A18C8"/>
+                    <!-- Teks melengkung ATAS (terbaca kiri ke kanan) -->
+                    <text fill="#00107A" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">
+                        <textPath href="#arcTop" startOffset="50%" text-anchor="middle">SEKOLAH ISLAM JAYAWINATA</textPath>
+                    </text>
+                    <!-- Teks melengkung BAWAH (masih terbaca kiri ke kanan) -->
+                    <text fill="#00107A" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">
+                        <textPath href="#arcBottom" startOffset="50%" text-anchor="middle">KOTA TANGERANG</textPath>
+                    </text>
+                    <!-- MONOGRAM SIJ -->
+                    <g fill="#FFFFFF">
+                        <!-- S -->
+                        <text x="62" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="900" font-style="italic">S</text>
+                        <!-- J -->
+                        <text x="134" y="158" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="900" font-style="italic">J</text>
+                        <!-- I batang tegak di tengah -->
+                        <rect x="116" y="84" width="15" height="76" rx="2"/>
+                        <!-- Atap/mahkota bertingkat di atas I -->
+                        <path d="M 104 74 L 146 92 L 141 104 L 99 86 Z"/>
+                        <path d="M 112 58 L 144 72 L 139 84 L 107 70 Z"/>
+                        <path d="M 120 43 L 146 55 L 141 67 L 115 55 Z"/>
+                    </g>
+                </svg>
+                <div class="logo-card-caption">Sekolah Islam Jayawinata</div>
+            </div>
+
+            <span class="welcome-badge">Peminjaman Barang Sekolah</span>
+            <h1 class="welcome-title">WELCOME</h1>
+            <p class="welcome-subtitle">
+                Sistem Peminjaman Barang Sekolah — tertib, rapi, dan penuh tanggung jawab.
+                Masukkan nama Anda untuk memulai.
+            </p>
+            <label class="opening-label" for="openingUserName">Nama Anda</label>
+            <input type="text" id="openingUserName" class="opening-input" placeholder="Contoh: Ustadzah Aisyah" autocomplete="name" maxlength="40">
+            <button type="button" id="openingEnterBtn" class="opening-btn">🚀 MASUK &amp; SEMANGAT!</button>
+            <p class="opening-note">Kami sambut Anda dengan lagu penyemangat &amp; suara energik!</p>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <img id="headerLogo" class="brand-logo" alt="Logo SIJ">
+                <div class="brand-text">
+                    <h1>Peminjaman Barang Sekolah</h1>
+                    <p id="headerSchoolName">Sekolah Islam Jayawinata Kota Tangerang</p>
+                </div>
+            </div>
+            <button id="pinToggleBtn" class="pin-toggle-btn" type="button">
+                <span id="pinToggleIcon">🔒</span>
+                <span id="pinToggleText">Mode Petugas: Terkunci</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- NAV -->
+    <div class="nav-wrap">
+        <nav class="nav-tabs" aria-label="Menu Utama">
+            <button class="nav-btn active" data-tab="dashboard" type="button">Dashboard</button>
+            <button class="nav-btn" data-tab="loans" type="button">Peminjaman</button>
+            <button class="nav-btn" data-tab="items" type="button">Daftar Barang</button>
+            <button class="nav-btn" data-tab="reservations" type="button">Reservasi</button>
+            <button class="nav-btn" data-tab="history" type="button">Riwayat &amp; Rekap</button>
+            <button class="nav-btn" data-tab="settings" type="button">Pengaturan</button>
+        </nav>
+    </div>
+
+    <main class="container">
+        <!-- DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Jenis Barang</div>
+                    <div class="stat-value" id="statTotalItems">0</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-label">Sedang Dipinjam</div>
+                    <div class="stat-value" id="statActiveLoans">0</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-label">Terlambat</div>
+                    <div class="stat-value" id="statLateLoans">0</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-label">Sudah Dikembalikan</div>
+                    <div class="stat-value" id="statReturnedLoans">0</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Pengingat Belum Dikembalikan / Terlambat</h2>
+                    <button class="btn btn-primary btn-sm" type="button" onclick="openLoanModal()">+ Catat Peminjaman</button>
+                </div>
+                <div id="reminderList"></div>
+            </div>
+        </section>
+
+        <!-- LOANS -->
+        <section id="tab-loans" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Data Peminjaman &amp; Pengembalian</h2>
+                    <button class="btn btn-primary" type="button" onclick="openLoanModal()">+ Peminjaman Baru</button>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" id="loanSearch" class="form-control" placeholder="Cari nama peminjam / barang...">
+                    <select id="loanStatusFilter" class="form-control" style="max-width:200px;">
+                        <option value="all">Semua Status</option>
+                        <option value="Dipinjam">Dipinjam</option>
+                        <option value="Terlambat">Terlambat</option>
+                        <option value="Sudah Dikembalikan">Sudah Dikembalikan</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Peminjam</th>
+                                <th>Barang &amp; Jml</th>
+                                <th>Tgl Pinjam / Rencana</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loansTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ITEMS -->
+        <section id="tab-items" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Daftar Barang (Inventaris)</h2>
+                    <div class="flex-wrap">
+                        <button class="btn btn-warning btn-sm" type="button" onclick="requireAdmin(() => openDamageModal())">Catat Rusak / Hilang</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="requireAdmin(() => openItemModal())">+ Tambah Barang</button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <input type="text" id="itemSearch" class="form-control" placeholder="Cari nama atau kode barang...">
+                    <select id="itemCategoryFilter" class="form-control" style="max-width:200px;">
+                        <option value="all">Semua Kategori</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Barang</th>
+                                <th>Kode</th>
+                                <th>Kategori &amp; Lokasi</th>
+                                <th>Stok (Tersedia / Total)</th>
+                                <th>Kondisi</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESERVATIONS -->
+        <section id="tab-reservations" class="tab-panel">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Reservasi / Booking Barang</h2></div>
+                <form id="reservationForm" class="form-grid cols-3 mb-2">
+                    <div class="form-group">
+                        <label>Nama Pemesan *</label>
+                        <input type="text" id="resName" class="form-control" required placeholder="Contoh: Bu Siti">
+                    </div>
+                    <div class="form-group">
+                        <label>Kelas / Jabatan *</label>
+                        <input type="text" id="resRole" class="form-control" required placeholder="Contoh: Guru Kelas 5">
+                    </div>
+                    <div class="form-group">
+                        <label>No. Kontak / WA *</label>
+                        <input type="tel" id="resPhone" class="form-control" required placeholder="0812...">
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih Barang *</label>
+                        <select id="resItemId" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Jumlah *</label>
+                        <input type="number" id="resQty" class="form-control" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Booking *</label>
+                        <input type="date" id="resDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Rencana Kembali *</label>
+                        <input type="date" id="resDueDate" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="justify-content:flex-end;">
+                        <button class="btn btn-primary" type="submit">Simpan Reservasi</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Daftar Jadwal Reservasi</h2></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pemesan</th>
+                                <th>Barang &amp; Jml</th>
+                                <th>Tanggal Booking</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reservationsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTORY -->
+        <section id="tab-history" class="tab-panel">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Riwayat &amp; Rekap Peminjaman</h2>
+                    <div class="flex-wrap no-print">
+                        <button class="btn btn-lime btn-sm" type="button" onclick="exportCSV()">Ekspor CSV</button>
+                        <button class="btn btn-outline btn-sm" type="button" onclick="window.print()">Cetak Laporan</button>
+                    </div>
+                </div>
+                <div class="filter-bar no-print">
+                    <input type="text" id="recapSearch" class="form-control" placeholder="Cari nama peminjam...">
+                    <input type="date" id="recapFrom" class="form-control" title="Dari tanggal">
+                    <input type="date" id="recapTo" class="form-control" title="Sampai tanggal">
+                    <select id="recapCategory" class="form-control" style="max-width:190px;">
+                        <option value="all">Semua Kategori</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal Pinjam</th>
+                                <th>Peminjam</th>
+                                <th>Barang</th>
+                                <th>Kategori</th>
+                                <th>Jml</th>
+                                <th>Tgl Kembali</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recapTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="tab-settings" class="tab-panel">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Identitas Sekolah &amp; Logo</h2></div>
+                <div class="form-grid cols-2">
+                    <div class="form-group">
+                        <label>Nama Sekolah</label>
+                        <input type="text" id="settingSchoolName" class="form-control">
+                        <button class="btn btn-primary btn-sm mt-2" type="button" onclick="saveSchoolName()">Simpan Nama Sekolah</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Logo Sekolah (Otomatis kompres maks 256×256 px)</label>
+                        <div class="flex-row">
+                            <img id="settingLogoPreview" class="brand-logo" alt="Preview Logo">
+                            <label class="photo-btn camera" style="flex:1;">
+                                Ganti Logo
+                                <input type="file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Kelola Kategori Barang</h2></div>
+                <div class="flex-row">
+                    <input type="text" id="newCategoryInput" class="form-control" placeholder="Nama kategori baru...">
+                    <button class="btn btn-primary" type="button" onclick="addSettingItem('categories', 'newCategoryInput')">Tambah</button>
+                </div>
+                <div id="categoryTagList" class="tag-list"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Kelola Lokasi Penyimpanan</h2></div>
+                <div class="flex-row">
+                    <input type="text" id="newLocationInput" class="form-control" placeholder="Nama lokasi baru...">
+                    <button class="btn btn-primary" type="button" onclick="addSettingItem('locations', 'newLocationInput')">Tambah</button>
+                </div>
+                <div id="locationTagList" class="tag-list"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Petugas Pengelola</h2></div>
+                <div class="form-grid cols-3">
+                    <input type="text" id="newStaffName" class="form-control" placeholder="Nama petugas...">
+                    <input type="text" id="newStaffRole" class="form-control" placeholder="Jabatan / No. HP...">
+                    <button class="btn btn-primary" type="button" onclick="addStaff()">Tambah Petugas</button>
+                </div>
+                <div id="staffTagList" class="tag-list"></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Keamanan (PIN Petugas)</h2></div>
+                <div class="form-grid cols-3">
+                    <div class="form-group">
+                        <label>PIN Saat Ini (default: 1234)</label>
+                        <input type="password" id="oldPinInput" class="form-control" placeholder="PIN lama">
+                    </div>
+                    <div class="form-group">
+                        <label>PIN Baru (min. 4 digit)</label>
+                        <input type="password" id="newPinInput" class="form-control" placeholder="PIN baru">
+                    </div>
+                    <div class="form-group" style="justify-content:flex-end;">
+                        <button class="btn btn-warning" type="button" onclick="changeAdminPin()">Ubah PIN</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Backup, Impor &amp; Reset Data</h2></div>
+                <div class="flex-wrap">
+                    <button class="btn btn-primary" type="button" onclick="exportBackupJSON()">Ekspor Backup JSON</button>
+                    <label class="btn btn-outline">
+                        Impor Backup JSON
+                        <input type="file" accept="application/json" class="hidden" onchange="importBackupJSON(event)">
+                    </label>
+                    <button class="btn btn-danger" type="button" onclick="resetAllData()">Reset ke Setelan Awal</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL PIN -->
+    <div id="pinModal" class="modal-backdrop">
+        <div class="modal sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Verifikasi PIN Petugas</h3>
+                <button class="modal-close" type="button" onclick="closeModal('pinModal')">&times;</button>
+            </div>
+            <form id="pinForm">
+                <div class="modal-body">
+                    <p class="text-muted mb-2">Masukkan PIN petugas untuk membuka akses administratif. (PIN default: <strong>1234</strong>)</p>
+                    <input type="password" id="pinVerifyInput" class="form-control" placeholder="Masukkan PIN..." autocomplete="off" required>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" type="button" onclick="closeModal('pinModal')">Batal</button>
+                    <button class="btn btn-primary" type="submit">Buka Kunci</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PEMINJAMAN -->
+    <div id="loanModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Catat Peminjaman Baru</h3>
+                <button class="modal-close" type="button" onclick="closeModal('loanModal')">&times;</button>
+            </div>
+            <form id="loanForm">
+                <div class="modal-body">
+                    <div class="form-grid cols-2">
+                        <div class="form-group">
+                            <label>Nama Peminjam *</label>
+                            <input type="text" id="loanBorrowerName" class="form-control" required placeholder="Nama lengkap">
+                        </div>
+                        <div class="form-group">
+                            <label>Kelas / Jabatan *</label>
+                            <input type="text" id="loanBorrowerRole" class="form-control" required placeholder="Contoh: 7A / Guru">
+                        </div>
+                        <div class="form-group">
+                            <label>No. Kontak / WA *</label>
+                            <input type="tel" id="loanBorrowerPhone" class="form-control" required placeholder="0812...">
+                        </div>
+                        <div class="form-group">
+                            <label>Pilih Barang *</label>
+                            <select id="loanItemId" class="form-control" required onchange="updateLoanMaxQty()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Jumlah Pinjam *</label>
+                            <input type="number" id="loanQty" class="form-control" min="1" value="1" required>
+                            <span id="loanMaxHint" class="text-muted"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Pinjam *</label>
+                            <input type="date" id="loanDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rencana Pengembalian *</label>
+                            <input type="date" id="loanDueDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Catatan Kondisi Sebelum Dipinjam</label>
+                        <textarea id="loanConditionBefore" class="form-control" placeholder="Contoh: Baik, lengkap dengan tas & kabel"></textarea>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Foto Kondisi Sebelum Dipinjam (Opsional)</label>
+                        <div class="photo-actions">
+                            <label class="photo-btn camera">
+                                📷 Ambil Foto (Kamera)
+                                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoInput(event, 'loanBefore')">
+                            </label>
+                            <label class="photo-btn gallery">
+                                🖼️ Pilih dari Galeri
+                                <input type="file" accept="image/*" class="hidden" onchange="handlePhotoInput(event, 'loanBefore')">
+                            </label>
+                        </div>
+                        <div id="loanBeforePreviewWrap" class="photo-preview-wrap hidden">
+                            <img id="loanBeforePreview" class="photo-preview" alt="Preview Sebelum">
+                            <button type="button" class="photo-remove" onclick="clearPhoto('loanBefore')">&times;</button>
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Tanda Tangan Digital Peminjam</label>
+                        <div class="sig-box">
+                            <canvas id="sigCanvasLoan" class="sig-canvas"></canvas>
+                            <div class="sig-footer">
+                                <span>Goreskan jari (HP) atau mouse di atas</span>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="clearSignature('loan')">Hapus TTD</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" type="button" onclick="closeModal('loanModal')">Batal</button>
+                    <button class="btn btn-primary" type="submit">Simpan Peminjaman</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PENGEMBALIAN -->
+    <div id="returnModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Proses Pengembalian Barang</h3>
+                <button class="modal-close" type="button" onclick="closeModal('returnModal')">&times;</button>
+            </div>
+            <form id="returnForm">
+                <input type="hidden" id="returnLoanId">
+                <div class="modal-body">
+                    <p id="returnInfoText" class="text-muted mb-2"></p>
+                    <div class="form-grid cols-2">
+                        <div class="form-group">
+                            <label>Tanggal Dikembalikan *</label>
+                            <input type="date" id="returnDate" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jumlah Kembali Baik *</label>
+                            <input type="number" id="returnGoodQty" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Catatan Kondisi Setelah Dikembalikan</label>
+                        <textarea id="returnConditionAfter" class="form-control" placeholder="Contoh: Barang lengkap dan berfungsi normal"></textarea>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Foto Kondisi Setelah Dikembalikan (Opsional)</label>
+                        <div class="photo-actions">
+                            <label class="photo-btn camera">
+                                📷 Ambil Foto (Kamera)
+                                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoInput(event, 'returnAfter')">
+                            </label>
+                            <label class="photo-btn gallery">
+                                🖼️ Pilih dari Galeri
+                                <input type="file" accept="image/*" class="hidden" onchange="handlePhotoInput(event, 'returnAfter')">
+                            </label>
+                        </div>
+                        <div id="returnAfterPreviewWrap" class="photo-preview-wrap hidden">
+                            <img id="returnAfterPreview" class="photo-preview" alt="Preview Sesudah">
+                            <button type="button" class="photo-remove" onclick="clearPhoto('returnAfter')">&times;</button>
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Tanda Tangan Digital Pengembalian</label>
+                        <div class="sig-box">
+                            <canvas id="sigCanvasReturn" class="sig-canvas"></canvas>
+                            <div class="sig-footer">
+                                <span>Tanda tangan serah terima kembali</span>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="clearSignature('return')">Hapus TTD</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" type="button" onclick="closeModal('returnModal')">Batal</button>
+                    <button class="btn btn-success" type="submit">Konfirmasi Dikembalikan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL TAMBAH / EDIT BARANG -->
+    <div id="itemModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="itemModalTitle">Tambah Barang Baru</h3>
+                <button class="modal-close" type="button" onclick="closeModal('itemModal')">&times;</button>
+            </div>
+            <form id="itemForm">
+                <input type="hidden" id="editItemId">
+                <div class="modal-body">
+                    <div class="form-grid cols-2">
+                        <div class="form-group">
+                            <label>Nama Barang *</label>
+                            <input type="text" id="itemName" class="form-control" required placeholder="Contoh: Proyektor Epson">
+                        </div>
+                        <div class="form-group">
+                            <label>Kode Barang *</label>
+                            <input type="text" id="itemCode" class="form-control" required placeholder="Contoh: SIJ-001">
+                        </div>
+                        <div class="form-group">
+                            <label>Kategori *</label>
+                            <select id="itemCategory" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lokasi Penyimpanan *</label>
+                            <select id="itemLocation" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Stok *</label>
+                            <input type="number" id="itemTotalStock" class="form-control" min="0" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Stok Tersedia *</label>
+                            <input type="number" id="itemAvailableStock" class="form-control" min="0" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Kondisi Barang</label>
+                            <select id="itemCondition" class="form-control">
+                                <option value="Baik">Baik</option>
+                                <option value="Perlu Perawatan">Perlu Perawatan</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label>Foto Barang (Opsional)</label>
+                        <div class="photo-actions">
+                            <label class="photo-btn camera">
+                                📷 Ambil Foto (Kamera)
+                                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoInput(event, 'itemPhoto')">
+                            </label>
+                            <label class="photo-btn gallery">
+                                🖼️ Pilih dari Galeri
+                                <input type="file" accept="image/*" class="hidden" onchange="handlePhotoInput(event, 'itemPhoto')">
+                            </label>
+                        </div>
+                        <div id="itemPhotoPreviewWrap" class="photo-preview-wrap hidden">
+                            <img id="itemPhotoPreview" class="photo-preview" alt="Preview Barang">
+                            <button type="button" class="photo-remove" onclick="clearPhoto('itemPhoto')">&times;</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" type="button" onclick="closeModal('itemModal')">Batal</button>
+                    <button class="btn btn-primary" type="submit">Simpan Barang</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL RUSAK -->
+    <div id="damageModal" class="modal-backdrop">
+        <div class="modal sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Catat Barang Rusak / Hilang</h3>
+                <button class="modal-close" type="button" onclick="closeModal('damageModal')">&times;</button>
+            </div>
+            <form id="damageForm">
+                <div class="modal-body">
+                    <div class="form-group mb-2">
+                        <label>Pilih Barang *</label>
+                        <select id="damageItemId" class="form-control" required></select>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label>Jenis Laporan *</label>
+                        <select id="damageType" class="form-control">
+                            <option value="Rusak">Rusak</option>
+                            <option value="Hilang">Hilang</option>
+                        </select>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label>Jumlah *</label>
+                        <input type="number" id="damageQty" class="form-control" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Keterangan</label>
+                        <textarea id="damageNote" class="form-control" placeholder="Jelaskan kronologi singkat..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline" type="button" onclick="closeModal('damageModal')">Batal</button>
+                    <button class="btn btn-danger" type="submit">Kurangi Stok</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL BUKTI -->
+    <div id="proofModal" class="modal-backdrop">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Bukti / Struk Peminjaman</h3>
+                <button class="modal-close" type="button" onclick="closeModal('proofModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="proofContent"></div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-lime" type="button" id="proofWaBtn">Kirim Struk ke WA</button>
+                <button class="btn btn-primary" type="button" onclick="window.print()">Cetak / Simpan PDF</button>
+                <button class="btn btn-outline" type="button" onclick="closeModal('proofModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL QR -->
+    <div id="qrModal" class="modal-backdrop">
+        <div class="modal sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Label Identitas / QR Barang</h3>
+                <button class="modal-close" type="button" onclick="closeModal('qrModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="qrContent" style="text-align:center;"></div>
+            <div class="modal-footer no-print">
+                <button class="btn btn-primary" type="button" onclick="window.print()">Cetak Label</button>
+                <button class="btn btn-outline" type="button" onclick="closeModal('qrModal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var STORAGE_KEY = "sij_peminjaman_data_v1";
+            var USER_KEY = "sij_peminjaman_user_v1";
+
+            /* LOGO SIJ (SVG INLINE YANG SUDAH DIPERBAIKI) */
+            var DEFAULT_LOGO = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">' +
+                '<defs>' +
+                '<path id="t" d="M 30 130 A 90 90 0 0 1 210 130"/>' +
+                '<path id="b" d="M 210 130 A 90 90 0 0 1 30 130"/>' +
+                '</defs>' +
+                '<circle cx="120" cy="120" r="116" fill="#B8F26C"/>' +
+                '<circle cx="120" cy="120" r="82" fill="#0A18C8"/>' +
+                '<text fill="#00107A" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">' +
+                '<textPath href="#t" startOffset="50%" text-anchor="middle">SEKOLAH ISLAM JAYAWINATA</textPath></text>' +
+                '<text fill="#00107A" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="1.5">' +
+                '<textPath href="#b" startOffset="50%" text-anchor="middle">KOTA TANGERANG</textPath></text>' +
+                '<g fill="#FFFFFF">' +
+                '<text x="62" y="160" font-family="Georgia,serif" font-size="76" font-weight="900" font-style="italic">S</text>' +
+                '<text x="134" y="158" font-family="Georgia,serif" font-size="76" font-weight="900" font-style="italic">J</text>' +
+                '<rect x="116" y="84" width="15" height="76" rx="2"/>' +
+                '<path d="M 104 74 L 146 92 L 141 104 L 99 86 Z"/>' +
+                '<path d="M 112 58 L 144 72 L 139 84 L 107 70 Z"/>' +
+                '<path d="M 120 43 L 146 55 L 141 67 L 115 55 Z"/>' +
+                '</g></svg>'
+            );
+
+            var state = {
+                settings: {
+                    schoolName: "Sekolah Islam Jayawinata Kota Tangerang",
+                    logo: DEFAULT_LOGO,
+                    adminPin: "1234",
+                    categories: ["Multimedia", "Audio & Sound", "Olahraga", "Laboratorium", "Dokumentasi"],
+                    locations: ["Ruang TU", "Gudang Sarpras", "Gudang Olahraga", "Ruang OSIS", "Lab Komputer"],
+                    staff: [{ id: "st-1", name: "Ustadz Hendra", role: "Koordinator Sarpras / 081234567801" }]
+                },
+                items: [
+                    { id: "it-1", code: "SIJ-001", name: "Proyektor Epson", category: "Multimedia", location: "Ruang TU", totalStock: 4, availableStock: 3, condition: "Baik", photo: "" },
+                    { id: "it-2", code: "SIJ-002", name: "Sound System Portable", category: "Audio & Sound", location: "Gudang Sarpras", totalStock: 2, availableStock: 2, condition: "Baik", photo: "" },
+                    { id: "it-3", code: "SIJ-003", name: "Bola Futsal", category: "Olahraga", location: "Gudang Olahraga", totalStock: 6, availableStock: 6, condition: "Baik", photo: "" }
+                ],
+                loans: [
+                    {
+                        id: "ln-1",
+                        borrowerName: "Ahmad Fauzan",
+                        borrowerRole: "Guru Kelas 6",
+                        borrowerPhone: "081299998888",
+                        itemId: "it-1",
+                        itemName: "Proyektor Epson",
+                        itemCategory: "Multimedia",
+                        qty: 1,
+                        loanDate: todayISO(),
+                        dueDate: todayISO(),
+                        returnDate: "",
+                        status: "Dipinjam",
+                        conditionBefore: "Baik, lengkap dengan kabel HDMI & tas",
+                        photoBefore: "",
+                        sigBefore: "",
+                        conditionAfter: "",
+                        photoAfter: "",
+                        sigAfter: "",
+                        returnedGood: 0
+                    }
+                ],
+                reservations: []
+            };
+
+            var isAdminUnlocked = false;
+            var pendingAdminCallback = null;
+            var photoBuffers = { itemPhoto: "", loanBefore: "", returnAfter: "" };
+            var sigState = {
+                loan: { canvas: null, ctx: null, hasStroke: false, drawing: false },
+                return: { canvas: null, ctx: null, hasStroke: false, drawing: false }
+            };
+            var currentUserName = "";
+
+            function todayISO() {
+                var d = new Date();
+                var m = String(d.getMonth() + 1).padStart(2, "0");
+                var day = String(d.getDate()).padStart(2, "0");
+                return d.getFullYear() + "-" + m + "-" + day;
+            }
+            function genId(prefix) { return prefix + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000); }
+            function escapeHtml(str) {
+                return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            }
+            function loadData() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && parsed.settings && Array.isArray(parsed.items) && Array.isArray(parsed.loans)) {
+                            state = parsed;
+                            if (!state.settings.adminPin) state.settings.adminPin = "1234";
+                            if (!state.settings.logo) state.settings.logo = DEFAULT_LOGO;
+                            if (!Array.isArray(state.reservations)) state.reservations = [];
+                        }
+                    }
+                } catch (err) { console.error("Gagal baca localStorage:", err); }
+            }
+            function saveData() {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+                catch (err) { showToast("Penyimpanan browser penuh! Hapus beberapa foto besar.", "error"); }
+            }
+            function showToast(msg, type) {
+                var wrap = document.getElementById("toastContainer");
+                if (!wrap) return;
+                var el = document.createElement("div");
+                el.className = "toast " + (type || "success");
+                el.textContent = msg;
+                wrap.appendChild(el);
+                setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+            }
+            function getEffectiveStatus(loan) {
+                if (loan.status === "Sudah Dikembalikan") return "Sudah Dikembalikan";
+                if (loan.dueDate && loan.dueDate < todayISO()) return "Terlambat";
+                return "Dipinjam";
+            }
+            function formatWaUrl(phone, text) {
+                var cleaned = String(phone || "").replace(/[^0-9]/g, "");
+                if (cleaned.startsWith("0")) cleaned = "62" + cleaned.slice(1);
+                return "https://wa.me/" + cleaned + "?text=" + encodeURIComponent(text);
+            }
+            function compressImage(file, maxDim, quality, cb) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        var canvas = document.createElement("canvas");
+                        canvas.width = w; canvas.height = h;
+                        var ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        cb(canvas.toDataURL("image/jpeg", quality));
+                    };
+                    img.onerror = function () { showToast("File gambar tidak valid.", "error"); };
+                    img.src = ev.target.result;
+                };
+                reader.onerror = function () { showToast("Gagal membaca file.", "error"); };
+                reader.readAsDataURL(file);
+            }
+
+            /* ============= AUDIO ============= */
+            var activeAudioCtx = null;
+            function ensureAudioCtx() {
+                var AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                if (!activeAudioCtx) activeAudioCtx = new AC();
+                if (activeAudioCtx.state === "suspended") activeAudioCtx.resume();
+                return activeAudioCtx;
+            }
+            function playEnergeticTune(options) {
+                var opt = options || {};
+                var ctx = ensureAudioCtx(); if (!ctx) return;
+                var master = ctx.createGain();
+                master.gain.value = opt.volume != null ? opt.volume : 0.22;
+                master.connect(ctx.destination);
+                var delay = ctx.createDelay(0.25); delay.delayTime.value = 0.11;
+                var fb = ctx.createGain(); fb.gain.value = 0.25;
+                delay.connect(fb); fb.connect(delay);
+                var wet = ctx.createGain(); wet.gain.value = 0.18;
+                delay.connect(wet); wet.connect(master);
+
+                var lead = [
+                    [523.25,0.00,0.14],[659.25,0.16,0.14],[783.99,0.32,0.14],[1046.50,0.48,0.24],
+                    [783.99,0.78,0.12],[880.00,0.92,0.12],[1046.50,1.06,0.20],[1174.66,1.30,0.12],
+                    [1318.51,1.48,0.24],[1174.66,1.78,0.12],[1046.50,1.92,0.12],[880.00,2.06,0.20],
+                    [987.77,2.30,0.14],[1046.50,2.48,0.14],[1174.66,2.66,0.14],[1318.51,2.84,0.30],
+                    [1046.50,3.20,0.14],[1174.66,3.38,0.14],[1318.51,3.56,0.14],[1567.98,3.74,0.42]
+                ];
+                var startAt = ctx.currentTime + 0.02;
+                lead.forEach(function (n) {
+                    var f = n[0], t = n[1], d = n[2];
+                    [["triangle",0.9],["square",0.22]].forEach(function (pair) {
+                        var osc = ctx.createOscillator();
+                        var g = ctx.createGain();
+                        osc.type = pair[0];
+                        osc.frequency.setValueAtTime(f, startAt + t);
+                        g.gain.setValueAtTime(0.0001, startAt + t);
+                        g.gain.exponentialRampToValueAtTime(pair[1], startAt + t + 0.015);
+                        g.gain.exponentialRampToValueAtTime(0.0001, startAt + t + d);
+                        osc.connect(g); g.connect(master); g.connect(delay);
+                        osc.start(startAt + t); osc.stop(startAt + t + d + 0.05);
+                    });
+                });
+                var bass = [
+                    [130.81,0.00,0.72],[174.61,0.76,0.68],[196.00,1.48,0.68],
+                    [130.81,2.20,0.90],[174.61,3.20,0.52],[130.81,3.74,0.52]
+                ];
+                bass.forEach(function (b) {
+                    var osc = ctx.createOscillator(); var g = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(b[0], startAt + b[1]);
+                    g.gain.setValueAtTime(0.0001, startAt + b[1]);
+                    g.gain.exponentialRampToValueAtTime(0.45, startAt + b[1] + 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.0001, startAt + b[1] + b[2]);
+                    osc.connect(g); g.connect(master);
+                    osc.start(startAt + b[1]); osc.stop(startAt + b[1] + b[2] + 0.05);
+                });
+                for (var i = 0; i < 32; i++) {
+                    var t = i * 0.14;
+                    var bufSize = Math.floor(ctx.sampleRate * 0.04);
+                    var buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+                    var data = buf.getChannelData(0);
+                    for (var j = 0; j < bufSize; j++) data[j] = (Math.random() * 2 - 1) * (1 - j / bufSize);
+                    var src = ctx.createBufferSource(); src.buffer = buf;
+                    var ng = ctx.createGain(); ng.gain.value = 0.07;
+                    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5000;
+                    src.connect(hp); hp.connect(ng); ng.connect(master);
+                    src.start(startAt + t);
+                }
+            }
+            function playFanfare() {
+                var ctx = ensureAudioCtx(); if (!ctx) return;
+                var master = ctx.createGain(); master.gain.value = 0.22; master.connect(ctx.destination);
+                var notes = [
+                    [523.25,0.00,0.12],[659.25,0.14,0.12],[783.99,0.28,0.12],
+                    [1046.50,0.42,0.40],[1318.51,0.42,0.40],[1567.98,0.42,0.40]
+                ];
+                var startAt = ctx.currentTime + 0.02;
+                notes.forEach(function (n) {
+                    var osc = ctx.createOscillator(); var g = ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(n[0], startAt + n[1]);
+                    g.gain.setValueAtTime(0.0001, startAt + n[1]);
+                    g.gain.exponentialRampToValueAtTime(0.9, startAt + n[1] + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, startAt + n[1] + n[2]);
+                    osc.connect(g); g.connect(master);
+                    osc.start(startAt + n[1]); osc.stop(startAt + n[1] + n[2] + 0.05);
+                });
+            }
+            function speakWelcome(name, mode) {
+                if (!("speechSynthesis" in window)) return;
+                try {
+                    window.speechSynthesis.cancel();
+                    var nm = (name || "Sahabat").trim();
+                    var text = mode === "closing"
+                        ? "Sampai jumpa " + nm + "! Tetap semangat, tetap ceria, dan jaga selalu barang-barang sekolah dengan penuh tanggung jawab! Sampai bertemu lagi!"
+                        : "Halo " + nm + "! Selamat datang di aplikasi Peminjaman Barang Sekolah Islam Jayawinata! Semangat pagi! Semangat terus! Mari kita kelola barang sekolah dengan tertib, rapi, dan penuh tanggung jawab! Kamu luar biasa! Ayo mulai!";
+                    var u = new SpeechSynthesisUtterance(text);
+                    u.lang = "id-ID"; u.rate = 1.15; u.pitch = 1.25; u.volume = 1;
+                    var voices = window.speechSynthesis.getVoices();
+                    var idVoice = voices.find(function (v) { return /id[-_]ID/i.test(v.lang); });
+                    if (idVoice) u.voice = idVoice;
+                    window.speechSynthesis.speak(u);
+                } catch (e) {}
+            }
+            function playGreetingSequence(name) {
+                playEnergeticTune({ volume: 0.22 });
+                setTimeout(function () { speakWelcome(name, "opening"); }, 700);
+                setTimeout(function () { playFanfare(); }, 4600);
+            }
+
+            /* ============= ENTER APP ============= */
+            function enterApp() {
+                var input = document.getElementById("openingUserName");
+                var name = input.value.trim();
+                if (name.length < 2) {
+                    input.focus();
+                    input.style.borderColor = "#ff4d6d";
+                    setTimeout(function () { input.style.borderColor = ""; }, 900);
+                    return;
+                }
+                currentUserName = name;
+                try { localStorage.setItem(USER_KEY, name); } catch (e) {}
+
+                var opening = document.getElementById("openingScreen");
+                opening.classList.add("hidden-open");
+
+                playGreetingSequence(name);
+
+                setTimeout(function () {
+                    opening.style.display = "none";
+                    if (typeof window.__initApp === "function") window.__initApp();
+                    showToast("Selamat datang, " + name + "! Semangat! 🎉");
+                }, 900);
+            }
+
+            /* ============= APP INTI ============= */
+            function updatePinUI() {
+                var btn = document.getElementById("pinToggleBtn");
+                var icon = document.getElementById("pinToggleIcon");
+                var txt = document.getElementById("pinToggleText");
+                if (isAdminUnlocked) {
+                    btn.classList.add("active"); icon.textContent = "🔓";
+                    txt.textContent = "Mode Petugas: Aktif";
+                } else {
+                    btn.classList.remove("active"); icon.textContent = "🔒";
+                    txt.textContent = "Mode Petugas: Terkunci";
+                }
+            }
+            window.requireAdmin = function (callback) {
+                if (isAdminUnlocked) { if (callback) callback(); return; }
+                pendingAdminCallback = callback || null;
+                document.getElementById("pinVerifyInput").value = "";
+                openModal("pinModal");
+                setTimeout(function () { document.getElementById("pinVerifyInput").focus(); }, 100);
+            };
+            function handlePinSubmit(e) {
+                e.preventDefault();
+                var val = document.getElementById("pinVerifyInput").value.trim();
+                if (val === String(state.settings.adminPin || "1234")) {
+                    isAdminUnlocked = true; updatePinUI(); closeModal("pinModal");
+                    showToast("Mode Petugas aktif!");
+                    var cb = pendingAdminCallback; pendingAdminCallback = null;
+                    if (cb) cb();
+                } else showToast("PIN salah! (Default: 1234)", "error");
+            }
+            window.openModal = function (id) { var el = document.getElementById(id); if (el) el.classList.add("open"); };
+            window.closeModal = function (id) { var el = document.getElementById(id); if (el) el.classList.remove("open"); };
+
+            function switchTab(tabName) {
+                if (tabName === "settings" && !isAdminUnlocked) {
+                    window.requireAdmin(function () { switchTab("settings"); });
+                    return;
+                }
+                document.querySelectorAll(".nav-btn").forEach(function (btn) {
+                    btn.classList.toggle("active", btn.getAttribute("data-tab") === tabName);
+                });
+                document.querySelectorAll(".tab-panel").forEach(function (panel) {
+                    panel.classList.toggle("active", panel.id === "tab-" + tabName);
+                });
+                renderAll();
+            }
+
+            window.handlePhotoInput = function (e, key) {
+                var file = e.target.files && e.target.files[0]; if (!file) return;
+                compressImage(file, 480, 0.7, function (dataUrl) {
+                    photoBuffers[key] = dataUrl;
+                    document.getElementById(key + "Preview").src = dataUrl;
+                    document.getElementById(key + "PreviewWrap").classList.remove("hidden");
+                    showToast("Foto berhasil dimuat & dikompres!");
+                });
+                e.target.value = "";
+            };
+            window.clearPhoto = function (key) {
+                photoBuffers[key] = "";
+                var img = document.getElementById(key + "Preview");
+                var wrap = document.getElementById(key + "PreviewWrap");
+                if (img) img.src = "";
+                if (wrap) wrap.classList.add("hidden");
+            };
+
+            function initSignaturePad(key, canvasId) {
+                var canvas = document.getElementById(canvasId); if (!canvas) return;
+                var ctx = canvas.getContext("2d");
+                sigState[key].canvas = canvas; sigState[key].ctx = ctx;
+                function resize() {
+                    var rect = canvas.getBoundingClientRect(); if (rect.width === 0) return;
+                    canvas.width = rect.width; canvas.height = 150;
+                    ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.strokeStyle = "#0A21C0";
+                }
+                function getPos(ev) {
+                    var rect = canvas.getBoundingClientRect();
+                    var clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+                    var clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+                    return { x: clientX - rect.left, y: clientY - rect.top };
+                }
+                function start(ev) {
+                    ev.preventDefault();
+                    sigState[key].drawing = true; sigState[key].hasStroke = true;
+                    var pos = getPos(ev); ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+                }
+                function move(ev) {
+                    if (!sigState[key].drawing) return;
+                    ev.preventDefault();
+                    var pos = getPos(ev); ctx.lineTo(pos.x, pos.y); ctx.stroke();
+                }
+                function end() { sigState[key].drawing = false; }
+                canvas.addEventListener("mousedown", start);
+                canvas.addEventListener("mousemove", move);
+                window.addEventListener("mouseup", end);
+                canvas.addEventListener("touchstart", start, { passive: false });
+                canvas.addEventListener("touchmove", move, { passive: false });
+                canvas.addEventListener("touchend", end);
+                sigState[key].resize = resize;
+            }
+            window.clearSignature = function (key) {
+                var s = sigState[key]; if (!s || !s.canvas || !s.ctx) return;
+                s.ctx.clearRect(0, 0, s.canvas.width, s.canvas.height);
+                s.hasStroke = false;
+            };
+            function getSignatureData(key) {
+                var s = sigState[key]; if (!s || !s.hasStroke || !s.canvas) return "";
+                return s.canvas.toDataURL("image/png");
+            }
+
+            function renderAll() {
+                document.getElementById("headerSchoolName").textContent = state.settings.schoolName;
+                document.getElementById("headerLogo").src = state.settings.logo || DEFAULT_LOGO;
+                document.getElementById("settingSchoolName").value = state.settings.schoolName;
+                document.getElementById("settingLogoPreview").src = state.settings.logo || DEFAULT_LOGO;
+                populateDropdowns();
+                renderDashboard(); renderLoans(); renderItems();
+                renderReservations(); renderRecap(); renderSettingsLists();
+            }
+
+            function populateDropdowns() {
+                var cats = state.settings.categories;
+                var locs = state.settings.locations;
+                var catOpts = cats.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join("");
+                var catFilter = '<option value="all">Semua Kategori</option>' + catOpts;
+                document.getElementById("itemCategory").innerHTML = catOpts;
+                document.getElementById("itemCategoryFilter").innerHTML = catFilter;
+                document.getElementById("recapCategory").innerHTML = catFilter;
+                document.getElementById("itemLocation").innerHTML = locs.map(function (l) {
+                    return '<option value="' + escapeHtml(l) + '">' + escapeHtml(l) + '</option>';
+                }).join("");
+                var itemOpts = state.items.map(function (i) {
+                    return '<option value="' + escapeHtml(i.id) + '">' + escapeHtml(i.name) + ' (Tersedia: ' + i.availableStock + ')</option>';
+                }).join("");
+                document.getElementById("resItemId").innerHTML = itemOpts;
+                document.getElementById("damageItemId").innerHTML = itemOpts;
+            }
+
+            function renderDashboard() {
+                var active = 0, late = 0, returned = 0;
+                var reminders = [];
+                state.loans.forEach(function (l) {
+                    var st = getEffectiveStatus(l);
+                    if (st === "Sudah Dikembalikan") returned++;
+                    else if (st === "Terlambat") { late++; reminders.push(l); }
+                    else { active++; reminders.push(l); }
+                });
+                document.getElementById("statTotalItems").textContent = state.items.length;
+                document.getElementById("statActiveLoans").textContent = active;
+                document.getElementById("statLateLoans").textContent = late;
+                document.getElementById("statReturnedLoans").textContent = returned;
+
+                var wrap = document.getElementById("reminderList");
+                if (reminders.length === 0) {
+                    wrap.innerHTML = '<p class="text-muted">Tidak ada barang yang sedang dipinjam atau terlambat.</p>';
+                    return;
+                }
+                wrap.innerHTML = reminders.map(function (l) {
+                    var st = getEffectiveStatus(l);
+                    var msg = "Assalamu'alaikum " + l.borrowerName + ", mengingatkan peminjaman barang *" + l.itemName + "* (" + l.qty + " unit) dari " + state.settings.schoolName + " dengan rencana pengembalian " + l.dueDate + ". Mohon segera dikembalikan. Terima kasih.";
+                    var wa = formatWaUrl(l.borrowerPhone, msg);
+                    return '<div class="reminder-item ' + (st === "Terlambat" ? "late" : "") + '">' +
+                        '<div><strong>' + escapeHtml(l.borrowerName) + '</strong> <span class="text-muted">(' + escapeHtml(l.borrowerRole) + ')</span><br>' +
+                        '<span class="text-muted">' + escapeHtml(l.itemName) + ' • ' + l.qty + ' unit • Jatuh tempo: ' + escapeHtml(l.dueDate) + '</span></div>' +
+                        '<div class="flex-wrap"><span class="badge ' + (st === "Terlambat" ? "badge-terlambat" : "badge-dipinjam") + '">' + st + '</span>' +
+                        '<a class="btn btn-success btn-sm" href="' + wa + '" target="_blank" rel="noopener">Kirim Pengingat WA</a></div></div>';
+                }).join("");
+            }
+
+            function renderLoans() {
+                var q = document.getElementById("loanSearch").value.toLowerCase();
+                var sf = document.getElementById("loanStatusFilter").value;
+                var list = state.loans.filter(function (l) {
+                    var st = getEffectiveStatus(l);
+                    if (sf !== "all" && st !== sf) return false;
+                    if (q && (l.borrowerName + " " + l.itemName).toLowerCase().indexOf(q) === -1) return false;
+                    return true;
+                });
+                var tbody = document.getElementById("loansTableBody");
+                if (list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;" class="text-muted">Belum ada data peminjaman.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(function (l) {
+                    var st = getEffectiveStatus(l);
+                    var badgeCls = st === "Sudah Dikembalikan" ? "badge-kembali" : (st === "Terlambat" ? "badge-terlambat" : "badge-dipinjam");
+                    return '<tr>' +
+                        '<td><strong>' + escapeHtml(l.borrowerName) + '</strong><br><span class="text-muted">' + escapeHtml(l.borrowerRole) + ' • ' + escapeHtml(l.borrowerPhone) + '</span></td>' +
+                        '<td><strong>' + escapeHtml(l.itemName) + '</strong><br><span class="text-muted">' + l.qty + ' unit</span></td>' +
+                        '<td>' + escapeHtml(l.loanDate) + '<br><span class="text-muted">Rencana: ' + escapeHtml(l.dueDate) + '</span></td>' +
+                        '<td><span class="badge ' + badgeCls + '">' + st + '</span></td>' +
+                        '<td><div class="flex-wrap">' +
+                            (st !== "Sudah Dikembalikan" ? '<button class="btn btn-success btn-sm" type="button" onclick="openReturnModal(\'' + l.id + '\')">Kembalikan</button>' : '') +
+                            '<button class="btn btn-outline btn-sm" type="button" onclick="openProofModal(\'' + l.id + '\')">Bukti / Struk</button>' +
+                            '<button class="btn btn-danger btn-sm" type="button" onclick="deleteLoan(\'' + l.id + '\')">Hapus</button>' +
+                        '</div></td></tr>';
+                }).join("");
+            }
+
+            function renderItems() {
+                var q = document.getElementById("itemSearch").value.toLowerCase();
+                var cf = document.getElementById("itemCategoryFilter").value;
+                var list = state.items.filter(function (i) {
+                    if (cf !== "all" && i.category !== cf) return false;
+                    if (q && (i.name + " " + i.code).toLowerCase().indexOf(q) === -1) return false;
+                    return true;
+                });
+                var tbody = document.getElementById("itemsTableBody");
+                if (list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;" class="text-muted">Belum ada barang.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(function (i) {
+                    var thumb = i.photo
+                        ? '<img src="' + i.photo + '" class="item-thumb" alt="' + escapeHtml(i.name) + '">'
+                        : '<div class="item-thumb">BOX</div>';
+                    return '<tr>' +
+                        '<td><div class="flex-row">' + thumb + '<strong>' + escapeHtml(i.name) + '</strong></div></td>' +
+                        '<td>' + escapeHtml(i.code) + '</td>' +
+                        '<td>' + escapeHtml(i.category) + '<br><span class="text-muted">' + escapeHtml(i.location) + '</span></td>' +
+                        '<td><strong>' + i.availableStock + '</strong> / ' + i.totalStock + '</td>' +
+                        '<td>' + escapeHtml(i.condition || "Baik") + '</td>' +
+                        '<td><div class="flex-wrap">' +
+                            '<button class="btn btn-outline btn-sm" type="button" onclick="openQrModal(\'' + i.id + '\')">QR</button>' +
+                            '<button class="btn btn-primary btn-sm" type="button" onclick="requireAdmin(function(){ openItemModal(\'' + i.id + '\'); })">Edit</button>' +
+                            '<button class="btn btn-danger btn-sm" type="button" onclick="deleteItem(\'' + i.id + '\')">Hapus</button>' +
+                        '</div></td></tr>';
+                }).join("");
+            }
+
+            function renderReservations() {
+                var tbody = document.getElementById("reservationsTableBody");
+                if (state.reservations.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;" class="text-muted">Belum ada reservasi jadwal.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = state.reservations.map(function (r) {
+                    return '<tr>' +
+                        '<td><strong>' + escapeHtml(r.name) + '</strong><br><span class="text-muted">' + escapeHtml(r.role) + ' • ' + escapeHtml(r.phone) + '</span></td>' +
+                        '<td><strong>' + escapeHtml(r.itemName) + '</strong><br><span class="text-muted">' + r.qty + ' unit</span></td>' +
+                        '<td>' + escapeHtml(r.date) + '<br><span class="text-muted">s/d ' + escapeHtml(r.dueDate) + '</span></td>' +
+                        '<td><span class="badge badge-booking">Booking</span></td>' +
+                        '<td><div class="flex-wrap">' +
+                            '<button class="btn btn-success btn-sm" type="button" onclick="convertReservation(\'' + r.id + '\')">Jadikan Peminjaman</button>' +
+                            '<button class="btn btn-danger btn-sm" type="button" onclick="deleteReservation(\'' + r.id + '\')">Hapus</button>' +
+                        '</div></td></tr>';
+                }).join("");
+            }
+
+            function getFilteredRecap() {
+                var q = document.getElementById("recapSearch").value.toLowerCase();
+                var from = document.getElementById("recapFrom").value;
+                var to = document.getElementById("recapTo").value;
+                var cat = document.getElementById("recapCategory").value;
+                return state.loans.filter(function (l) {
+                    if (q && l.borrowerName.toLowerCase().indexOf(q) === -1) return false;
+                    if (cat !== "all" && l.itemCategory !== cat) return false;
+                    if (from && l.loanDate < from) return false;
+                    if (to && l.loanDate > to) return false;
+                    return true;
+                });
+            }
+
+            function renderRecap() {
+                var list = getFilteredRecap();
+                var tbody = document.getElementById("recapTableBody");
+                if (list.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;" class="text-muted">Tidak ada data sesuai filter.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = list.map(function (l) {
+                    var st = getEffectiveStatus(l);
+                    return '<tr>' +
+                        '<td>' + escapeHtml(l.loanDate) + '</td>' +
+                        '<td><strong>' + escapeHtml(l.borrowerName) + '</strong><br><span class="text-muted">' + escapeHtml(l.borrowerRole) + '</span></td>' +
+                        '<td>' + escapeHtml(l.itemName) + '</td>' +
+                        '<td>' + escapeHtml(l.itemCategory) + '</td>' +
+                        '<td>' + l.qty + '</td>' +
+                        '<td>' + escapeHtml(l.returnDate || "-") + '</td>' +
+                        '<td>' + st + '</td></tr>';
+                }).join("");
+            }
+
+            function renderSettingsLists() {
+                document.getElementById("categoryTagList").innerHTML = state.settings.categories.map(function (c, idx) {
+                    return '<span class="tag-item">' + escapeHtml(c) + ' <button type="button" onclick="removeSettingItem(\'categories\',' + idx + ')">&times;</button></span>';
+                }).join("");
+                document.getElementById("locationTagList").innerHTML = state.settings.locations.map(function (l, idx) {
+                    return '<span class="tag-item">' + escapeHtml(l) + ' <button type="button" onclick="removeSettingItem(\'locations\',' + idx + ')">&times;</button></span>';
+                }).join("");
+                document.getElementById("staffTagList").innerHTML = state.settings.staff.map(function (s, idx) {
+                    return '<span class="tag-item">' + escapeHtml(s.name) + ' (' + escapeHtml(s.role) + ') <button type="button" onclick="removeStaff(' + idx + ')">&times;</button></span>';
+                }).join("");
+            }
+
+            window.openLoanModal = function () {
+                var avail = state.items.filter(function (i) { return Number(i.availableStock) > 0; });
+                if (avail.length === 0) return showToast("Tidak ada barang dengan stok tersedia.", "warning");
+                document.getElementById("loanForm").reset();
+                window.clearPhoto("loanBefore");
+                document.getElementById("loanDate").value = todayISO();
+                document.getElementById("loanDueDate").value = todayISO();
+                document.getElementById("loanItemId").innerHTML = avail.map(function (i) {
+                    return '<option value="' + escapeHtml(i.id) + '" data-max="' + i.availableStock + '">' + escapeHtml(i.name) + ' (Tersedia: ' + i.availableStock + ')</option>';
+                }).join("");
+                window.updateLoanMaxQty();
+                openModal("loanModal");
+                setTimeout(function () {
+                    if (sigState.loan.resize) sigState.loan.resize();
+                    window.clearSignature("loan");
+                }, 80);
+            };
+
+            window.updateLoanMaxQty = function () {
+                var sel = document.getElementById("loanItemId");
+                var opt = sel.options[sel.selectedIndex]; if (!opt) return;
+                var max = Number(opt.getAttribute("data-max") || 1);
+                document.getElementById("loanQty").max = max;
+                document.getElementById("loanMaxHint").textContent = "Maksimal tersedia: " + max;
+            };
+
+            function submitLoan(e) {
+                e.preventDefault();
+                var itemId = document.getElementById("loanItemId").value;
+                var qty = Number(document.getElementById("loanQty").value);
+                var item = state.items.find(function (i) { return i.id === itemId; });
+                if (!item) return showToast("Barang tidak ditemukan.", "error");
+                if (qty < 1 || qty > item.availableStock) return showToast("Jumlah melebihi stok tersedia!", "warning");
+                item.availableStock = Number(item.availableStock) - qty;
+                var loan = {
+                    id: genId("ln"),
+                    borrowerName: document.getElementById("loanBorrowerName").value.trim(),
+                    borrowerRole: document.getElementById("loanBorrowerRole").value.trim(),
+                    borrowerPhone: document.getElementById("loanBorrowerPhone").value.trim(),
+                    itemId: item.id, itemName: item.name, itemCategory: item.category,
+                    qty: qty,
+                    loanDate: document.getElementById("loanDate").value,
+                    dueDate: document.getElementById("loanDueDate").value,
+                    returnDate: "", status: "Dipinjam",
+                    conditionBefore: document.getElementById("loanConditionBefore").value.trim(),
+                    photoBefore: photoBuffers.loanBefore || "",
+                    sigBefore: getSignatureData("loan"),
+                    conditionAfter: "", photoAfter: "", sigAfter: "", returnedGood: 0
+                };
+                state.loans.unshift(loan);
+                saveData(); closeModal("loanModal"); renderAll();
+                showToast("Peminjaman berhasil dicatat!");
+            }
+
+            window.openReturnModal = function (loanId) {
+                var loan = state.loans.find(function (l) { return l.id === loanId; });
+                if (!loan) return;
+                document.getElementById("returnLoanId").value = loan.id;
+                document.getElementById("returnInfoText").textContent = loan.borrowerName + " — " + loan.itemName + " (" + loan.qty + " unit)";
+                document.getElementById("returnDate").value = todayISO();
+                document.getElementById("returnGoodQty").value = loan.qty;
+                document.getElementById("returnGoodQty").max = loan.qty;
+                document.getElementById("returnConditionAfter").value = "";
+                window.clearPhoto("returnAfter");
+                openModal("returnModal");
+                setTimeout(function () {
+                    if (sigState.return.resize) sigState.return.resize();
+                    window.clearSignature("return");
+                }, 80);
+            };
+
+            function submitReturn(e) {
+                e.preventDefault();
+                var loanId = document.getElementById("returnLoanId").value;
+                var loan = state.loans.find(function (l) { return l.id === loanId; });
+                if (!loan) return;
+                var goodQty = Number(document.getElementById("returnGoodQty").value);
+                var item = state.items.find(function (i) { return i.id === loan.itemId; });
+                if (item) item.availableStock = Number(item.availableStock) + goodQty;
+                loan.status = "Sudah Dikembalikan";
+                loan.returnDate = document.getElementById("returnDate").value;
+                loan.returnedGood = goodQty;
+                loan.conditionAfter = document.getElementById("returnConditionAfter").value.trim();
+                loan.photoAfter = photoBuffers.returnAfter || "";
+                loan.sigAfter = getSignatureData("return");
+                saveData(); closeModal("returnModal"); renderAll();
+                showToast("Barang berhasil dikembalikan & stok diperbarui!");
+                playFanfare();
+            }
+
+            window.deleteLoan = function (loanId) {
+                window.requireAdmin(function () {
+                    var idx = state.loans.findIndex(function (l) { return l.id === loanId; });
+                    if (idx === -1) return;
+                    var loan = state.loans[idx];
+                    if (loan.status !== "Sudah Dikembalikan") {
+                        var item = state.items.find(function (i) { return i.id === loan.itemId; });
+                        if (item) item.availableStock = Number(item.availableStock) + Number(loan.qty);
+                    }
+                    state.loans.splice(idx, 1);
+                    saveData(); renderAll();
+                    showToast("Transaksi dihapus.");
+                });
+            };
+
+            window.openProofModal = function (loanId) {
+                var l = state.loans.find(function (x) { return x.id === loanId; });
+                if (!l) return;
+                var st = getEffectiveStatus(l);
+                var html = '<div class="receipt-kop">' +
+                    '<img src="' + (state.settings.logo || DEFAULT_LOGO) + '" alt="Logo">' +
+                    '<div><strong style="font-size:15px;">' + escapeHtml(state.settings.schoolName) + '</strong><br>' +
+                    '<span class="text-muted">Bukti Peminjaman &amp; Pengembalian Fasilitas</span></div></div>' +
+                    '<div class="form-grid cols-2" style="font-size:13px;">' +
+                    '<div><strong>Peminjam:</strong> ' + escapeHtml(l.borrowerName) + '</div>' +
+                    '<div><strong>Kelas/Jabatan:</strong> ' + escapeHtml(l.borrowerRole) + '</div>' +
+                    '<div><strong>Barang:</strong> ' + escapeHtml(l.itemName) + ' (' + l.qty + ' unit)</div>' +
+                    '<div><strong>Status:</strong> ' + st + '</div>' +
+                    '<div><strong>Tgl Pinjam:</strong> ' + escapeHtml(l.loanDate) + '</div>' +
+                    '<div><strong>Rencana Kembali:</strong> ' + escapeHtml(l.dueDate) + '</div>' +
+                    '<div><strong>Tgl Kembali:</strong> ' + escapeHtml(l.returnDate || "-") + '</div>' +
+                    '<div><strong>Kondisi Awal:</strong> ' + escapeHtml(l.conditionBefore || "-") + '</div>' +
+                    '<div><strong>Kondisi Akhir:</strong> ' + escapeHtml(l.conditionAfter || "-") + '</div>' +
+                    (currentUserName ? '<div><strong>Petugas:</strong> ' + escapeHtml(currentUserName) + '</div>' : '') +
+                    '</div>' +
+                    '<div class="evidence-grid">' +
+                    '<div class="evidence-card"><div class="text-muted"><strong>Foto Sebelum</strong></div>' +
+                        (l.photoBefore ? '<img src="' + l.photoBefore + '" alt="Sebelum">' : '<p class="text-muted mt-2">-</p>') + '</div>' +
+                    '<div class="evidence-card"><div class="text-muted"><strong>Foto Sesudah</strong></div>' +
+                        (l.photoAfter ? '<img src="' + l.photoAfter + '" alt="Sesudah">' : '<p class="text-muted mt-2">-</p>') + '</div>' +
+                    '<div class="evidence-card"><div class="text-muted"><strong>TTD Peminjam</strong></div>' +
+                        (l.sigBefore ? '<img src="' + l.sigBefore + '" alt="TTD Pinjam" style="background:#fff;">' : '<p class="text-muted mt-2">-</p>') + '</div>' +
+                    '<div class="evidence-card"><div class="text-muted"><strong>TTD Pengembalian</strong></div>' +
+                        (l.sigAfter ? '<img src="' + l.sigAfter + '" alt="TTD Kembali" style="background:#fff;">' : '<p class="text-muted mt-2">-</p>') + '</div>' +
+                    '</div>';
+                document.getElementById("proofContent").innerHTML = html;
+                var msg = "*BUKTI PEMINJAMAN BARANG - " + state.settings.schoolName + "*\n" +
+                    "Nama: " + l.borrowerName + " (" + l.borrowerRole + ")\n" +
+                    "Barang: " + l.itemName + " (" + l.qty + " unit)\n" +
+                    "Tgl Pinjam: " + l.loanDate + "\n" +
+                    "Rencana Kembali: " + l.dueDate + "\n" +
+                    "Status: " + st;
+                document.getElementById("proofWaBtn").onclick = function () {
+                    window.open(formatWaUrl(l.borrowerPhone, msg), "_blank");
+                };
+                openModal("proofModal");
+            };
+
+            window.openItemModal = function (itemId) {
+                populateDropdowns();
+                document.getElementById("itemForm").reset();
+                window.clearPhoto("itemPhoto");
+                document.getElementById("editItemId").value = itemId || "";
+                if (itemId) {
+                    var it = state.items.find(function (i) { return i.id === itemId; });
+                    if (!it) return;
+                    document.getElementById("itemModalTitle").textContent = "Edit Barang";
+                    document.getElementById("itemName").value = it.name;
+                    document.getElementById("itemCode").value = it.code;
+                    document.getElementById("itemCategory").value = it.category;
+                    document.getElementById("itemLocation").value = it.location;
+                    document.getElementById("itemTotalStock").value = it.totalStock;
+                    document.getElementById("itemAvailableStock").value = it.availableStock;
+                    document.getElementById("itemCondition").value = it.condition || "Baik";
+                    if (it.photo) {
+                        photoBuffers.itemPhoto = it.photo;
+                        document.getElementById("itemPhotoPreview").src = it.photo;
+                        document.getElementById("itemPhotoPreviewWrap").classList.remove("hidden");
+                    }
+                } else {
+                    document.getElementById("itemModalTitle").textContent = "Tambah Barang Baru";
+                    document.getElementById("itemCode").value = "SIJ-" + String(state.items.length + 1).padStart(3, "0");
+                }
+                openModal("itemModal");
+            };
+
+            function submitItem(e) {
+                e.preventDefault();
+                var id = document.getElementById("editItemId").value;
+                var data = {
+                    name: document.getElementById("itemName").value.trim(),
+                    code: document.getElementById("itemCode").value.trim(),
+                    category: document.getElementById("itemCategory").value,
+                    location: document.getElementById("itemLocation").value,
+                    totalStock: Number(document.getElementById("itemTotalStock").value),
+                    availableStock: Number(document.getElementById("itemAvailableStock").value),
+                    condition: document.getElementById("itemCondition").value,
+                    photo: photoBuffers.itemPhoto || ""
+                };
+                if (id) {
+                    var idx = state.items.findIndex(function (i) { return i.id === id; });
+                    if (idx !== -1) state.items[idx] = Object.assign({ id: id }, data);
+                    showToast("Barang berhasil diperbarui!");
+                } else {
+                    state.items.push(Object.assign({ id: genId("it") }, data));
+                    showToast("Barang baru ditambahkan!");
+                }
+                saveData(); closeModal("itemModal"); renderAll();
+            }
+
+            window.deleteItem = function (itemId) {
+                window.requireAdmin(function () {
+                    state.items = state.items.filter(function (i) { return i.id !== itemId; });
+                    saveData(); renderAll(); showToast("Barang dihapus.");
+                });
+            };
+
+            window.openDamageModal = function () {
+                populateDropdowns();
+                document.getElementById("damageForm").reset();
+                openModal("damageModal");
+            };
+
+            function submitDamage(e) {
+                e.preventDefault();
+                var id = document.getElementById("damageItemId").value;
+                var qty = Number(document.getElementById("damageQty").value);
+                var type = document.getElementById("damageType").value;
+                var item = state.items.find(function (i) { return i.id === id; });
+                if (!item) return;
+                item.availableStock = Math.max(0, Number(item.availableStock) - qty);
+                if (type === "Hilang") item.totalStock = Math.max(0, Number(item.totalStock) - qty);
+                saveData(); closeModal("damageModal"); renderAll();
+                showToast("Laporan barang " + type.toLowerCase() + " dicatat & stok dikurangi.");
+            }
+
+            window.openQrModal = function (itemId) {
+                var it = state.items.find(function (i) { return i.id === itemId; });
+                if (!it) return;
+                var code = it.code || it.id;
+                var qrSvg = '<svg viewBox="0 0 120 120" width="160" height="160" style="border:2px solid #0A21C0;border-radius:10px;padding:6px;background:#fff;">' +
+                    '<rect x="8" y="8" width="28" height="28" fill="#0A21C0"/><rect x="13" y="13" width="18" height="18" fill="#fff"/><rect x="17" y="17" width="10" height="10" fill="#0A21C0"/>' +
+                    '<rect x="84" y="8" width="28" height="28" fill="#0A21C0"/><rect x="89" y="13" width="18" height="18" fill="#fff"/><rect x="93" y="17" width="10" height="10" fill="#0A21C0"/>' +
+                    '<rect x="8" y="84" width="28" height="28" fill="#0A21C0"/><rect x="13" y="89" width="18" height="18" fill="#fff"/><rect x="17" y="93" width="10" height="10" fill="#0A21C0"/>' +
+                    '<rect x="48" y="14" width="8" height="8" fill="#0A21C0"/><rect x="64" y="20" width="10" height="10" fill="#0A21C0"/>' +
+                    '<rect x="44" y="44" width="32" height="32" rx="4" fill="#B8F26C"/>' +
+                    '<text x="60" y="64" text-anchor="middle" fill="#0018A8" font-family="Arial,sans-serif" font-size="11" font-weight="900">SIJ</text>' +
+                    '<rect x="86" y="54" width="18" height="18" fill="#0A21C0"/><rect x="52" y="88" width="16" height="16" fill="#0A21C0"/>' +
+                    '<rect x="82" y="86" width="24" height="20" fill="#0A21C0"/></svg>';
+                document.getElementById("qrContent").innerHTML = qrSvg +
+                    '<h4 style="margin-top:10px;color:#0018A8;">' + escapeHtml(it.name) + '</h4>' +
+                    '<p style="font-weight:800;font-size:15px;">' + escapeHtml(code) + '</p>' +
+                    '<p class="text-muted">' + escapeHtml(it.category) + ' • ' + escapeHtml(it.location) + '</p>';
+                openModal("qrModal");
+            };
+
+            function submitReservation(e) {
+                e.preventDefault();
+                var itemId = document.getElementById("resItemId").value;
+                var date = document.getElementById("resDate").value;
+                var dueDate = document.getElementById("resDueDate").value;
+                var qty = Number(document.getElementById("resQty").value);
+                var item = state.items.find(function (i) { return i.id === itemId; });
+                if (!item) return;
+                var conflict = state.reservations.some(function (r) {
+                    return r.itemId === itemId && !(dueDate < r.date || date > r.dueDate);
+                });
+                if (conflict) {
+                    showToast("Bentrok jadwal! Barang sudah dibooking pada tanggal tersebut.", "warning");
+                    return;
+                }
+                state.reservations.unshift({
+                    id: genId("res"),
+                    name: document.getElementById("resName").value.trim(),
+                    role: document.getElementById("resRole").value.trim(),
+                    phone: document.getElementById("resPhone").value.trim(),
+                    itemId: item.id, itemName: item.name, itemCategory: item.category,
+                    qty: qty, date: date, dueDate: dueDate
+                });
+                saveData();
+                document.getElementById("reservationForm").reset();
+                document.getElementById("resDate").value = todayISO();
+                document.getElementById("resDueDate").value = todayISO();
+                renderAll();
+                showToast("Reservasi berhasil disimpan!");
+            }
+
+            window.convertReservation = function (resId) {
+                var idx = state.reservations.findIndex(function (r) { return r.id === resId; });
+                if (idx === -1) return;
+                var r = state.reservations[idx];
+                var item = state.items.find(function (i) { return i.id === r.itemId; });
+                if (!item || item.availableStock < r.qty) {
+                    return showToast("Stok barang tidak mencukupi untuk konversi.", "warning");
+                }
+                item.availableStock = Number(item.availableStock) - Number(r.qty);
+                state.loans.unshift({
+                    id: genId("ln"),
+                    borrowerName: r.name, borrowerRole: r.role, borrowerPhone: r.phone,
+                    itemId: r.itemId, itemName: r.itemName, itemCategory: r.itemCategory,
+                    qty: r.qty, loanDate: r.date, dueDate: r.dueDate,
+                    returnDate: "", status: "Dipinjam",
+                    conditionBefore: "Dari reservasi jadwal",
+                    photoBefore: "", sigBefore: "",
+                    conditionAfter: "", photoAfter: "", sigAfter: "", returnedGood: 0
+                });
+                state.reservations.splice(idx, 1);
+                saveData(); renderAll();
+                showToast("Reservasi berhasil diubah menjadi Peminjaman Aktif!");
+            };
+
+            window.deleteReservation = function (resId) {
+                state.reservations = state.reservations.filter(function (r) { return r.id !== resId; });
+                saveData(); renderAll(); showToast("Reservasi dihapus.");
+            };
+
+            window.exportCSV = function () {
+                var rows = [["Tanggal Pinjam","Peminjam","Kelas/Jabatan","Barang","Kategori","Jumlah","Tanggal Kembali","Status"]];
+                getFilteredRecap().forEach(function (l) {
+                    rows.push([l.loanDate,l.borrowerName,l.borrowerRole,l.itemName,l.itemCategory,l.qty,l.returnDate || "-",getEffectiveStatus(l)]);
+                });
+                var csv = rows.map(function (r) {
+                    return r.map(function (c) { return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
+                }).join("\n");
+                var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url; a.download = "rekap-peminjaman-sij.csv"; a.click();
+                URL.revokeObjectURL(url);
+                showToast("File CSV berhasil diunduh!");
+            };
+
+            window.saveSchoolName = function () {
+                var val = document.getElementById("settingSchoolName").value.trim();
+                if (!val) return;
+                state.settings.schoolName = val;
+                saveData(); renderAll(); showToast("Nama sekolah diperbarui!");
+            };
+
+            window.handleLogoUpload = function (e) {
+                var file = e.target.files && e.target.files[0]; if (!file) return;
+                compressImage(file, 256, 0.85, function (dataUrl) {
+                    state.settings.logo = dataUrl;
+                    saveData(); renderAll(); showToast("Logo sekolah berhasil diganti!");
+                });
+                e.target.value = "";
+            };
+
+            window.addSettingItem = function (key, inputId) {
+                var input = document.getElementById(inputId); var val = input.value.trim();
+                if (!val) return;
+                if (state.settings[key].indexOf(val) === -1) {
+                    state.settings[key].push(val);
+                    saveData(); renderAll(); showToast("Berhasil ditambahkan!");
+                }
+                input.value = "";
+            };
+            window.removeSettingItem = function (key, idx) {
+                state.settings[key].splice(idx, 1);
+                saveData(); renderAll();
+            };
+            window.addStaff = function () {
+                var name = document.getElementById("newStaffName").value.trim();
+                var role = document.getElementById("newStaffRole").value.trim();
+                if (!name) return;
+                state.settings.staff.push({ id: genId("st"), name: name, role: role || "Petugas" });
+                document.getElementById("newStaffName").value = "";
+                document.getElementById("newStaffRole").value = "";
+                saveData(); renderAll(); showToast("Petugas ditambahkan!");
+            };
+            window.removeStaff = function (idx) {
+                state.settings.staff.splice(idx, 1);
+                saveData(); renderAll();
+            };
+            window.changeAdminPin = function () {
+                var oldPin = document.getElementById("oldPinInput").value.trim();
+                var newPin = document.getElementById("newPinInput").value.trim();
+                if (oldPin !== String(state.settings.adminPin)) return showToast("PIN lama tidak sesuai.", "error");
+                if (newPin.length < 4) return showToast("PIN baru minimal 4 karakter.", "warning");
+                state.settings.adminPin = newPin;
+                document.getElementById("oldPinInput").value = "";
+                document.getElementById("newPinInput").value = "";
+                saveData(); showToast("PIN petugas berhasil diubah!");
+            };
+            window.exportBackupJSON = function () {
+                var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url; a.download = "backup-peminjaman-sij.json"; a.click();
+                URL.revokeObjectURL(url);
+                showToast("Backup JSON diunduh!");
+            };
+            window.importBackupJSON = function (e) {
+                var file = e.target.files && e.target.files[0]; if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    try {
+                        var parsed = JSON.parse(ev.target.result);
+                        if (!parsed || !parsed.settings || !Array.isArray(parsed.items)) throw new Error("Format salah");
+                        state = parsed; saveData(); renderAll(); showToast("Backup JSON berhasil diimpor!");
+                    } catch (err) { showToast("File JSON tidak valid.", "error"); }
+                };
+                reader.readAsText(file); e.target.value = "";
+            };
+            window.resetAllData = function () {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            };
+
+            window.__initApp = function () {
+                try {
+                    loadData();
+                    updatePinUI();
+                    document.getElementById("resDate").value = todayISO();
+                    document.getElementById("resDueDate").value = todayISO();
+
+                    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+                        btn.addEventListener("click", function () {
+                            switchTab(btn.getAttribute("data-tab"));
+                        });
+                    });
+                    document.getElementById("pinToggleBtn").addEventListener("click", function () {
+                        if (isAdminUnlocked) {
+                            isAdminUnlocked = false; updatePinUI();
+                            showToast("Mode Petugas dikunci kembali.", "warning");
+                            switchTab("dashboard");
+                        } else window.requireAdmin();
+                    });
+
+                    document.getElementById("pinForm").addEventListener("submit", handlePinSubmit);
+                    document.getElementById("loanForm").addEventListener("submit", submitLoan);
+                    document.getElementById("returnForm").addEventListener("submit", submitReturn);
+                    document.getElementById("itemForm").addEventListener("submit", submitItem);
+                    document.getElementById("damageForm").addEventListener("submit", submitDamage);
+                    document.getElementById("reservationForm").addEventListener("submit", submitReservation);
+
+                    ["loanSearch","loanStatusFilter"].forEach(function (id) {
+                        document.getElementById(id).addEventListener("input", renderLoans);
+                        document.getElementById(id).addEventListener("change", renderLoans);
+                    });
+                    ["itemSearch","itemCategoryFilter"].forEach(function (id) {
+                        document.getElementById(id).addEventListener("input", renderItems);
+                        document.getElementById(id).addEventListener("change", renderItems);
+                    });
+                    ["recapSearch","recapFrom","recapTo","recapCategory"].forEach(function (id) {
+                        document.getElementById(id).addEventListener("input", renderRecap);
+                        document.getElementById(id).addEventListener("change", renderRecap);
+                    });
+
+                    initSignaturePad("loan", "sigCanvasLoan");
+                    initSignaturePad("return", "sigCanvasReturn");
+
+                    renderAll();
+                } catch (err) { console.error("Kesalahan inisialisasi:", err); }
+            };
+
+            document.addEventListener("DOMContentLoaded", function () {
+                loadData();
+                try {
+                    var savedName = localStorage.getItem(USER_KEY);
+                    if (savedName) document.getElementById("openingUserName").value = savedName;
+                } catch (e) {}
+
+                var inp = document.getElementById("openingUserName");
+                var btn = document.getElementById("openingEnterBtn");
+                if (btn) btn.addEventListener("click", enterApp);
+                if (inp) {
+                    inp.addEventListener("keydown", function (e) {
+                        if (e.key === "Enter") { e.preventDefault(); enterApp(); }
+                    });
+                    setTimeout(function () { inp.focus(); }, 300);
+                }
+
+                window.addEventListener("beforeunload", function () {
+                    if (currentUserName) {
+                        try { speakWelcome(currentUserName, "closing"); } catch (e) {}
+                    }
+                });
+            });
+
+            window.enterApp = enterApp;
+        })();
+    </script>
+<script>
+/* Logo resmi SIJ */
+(function () {
+  var LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAMAAABNO5HnAAABgFBMVEUZKycjK4ZgZJnW2OCeqKR1k22MqXi02qE7VGtXa13M6aLT/IEzSTh5i6mXnsq60M/Avdbo9WU2R4uq/6rd+Y2Bfqes4XdAPHmxsWRDPYQdMGYA//9//wBV/1W//z9/v3+hwXxAVTp/f39shcMJBrYAAADM/XvU/Yn+/v4LBZPp/a4LF2wCBlEDA27l/JTt/csHFlHa+6oACDMTJVAPI24FFjTn5/DR6MjZ9se+/37Y2ObK57Wwx7AKGIkvNm2pqcUnN1K4uNApJ3BTZ3EyRlSPp5P///9JWG50h4y51rH//381R2vN+3vL+n3//6qGmZLJ2cprd46luazHx9gTJzKSlrHE2bjN/HrN+3z//wBoZ5SJh6xTVouUqKnT/o2q/1XN+nwABRFleHXQ+4TT/IEA/wCYtpFuhnPM+3zN+3yqyJRLSYd//38jK1NadHHT/IF2d6d7lIy01pWbtKjb4ewiHGxFWFG5yMpYZ4hER3QcM0/T/IJOZ1TT/IMOEKQ5VFOpln85AAAAgHRSTlP//////////////67//////wj/AxL/B/8D//8BAgMEBP//Av//AP7+//////////////////////8E////////////////Af///wL/0C0D//////////8OjAH/////DQNR//8s0QH//3Cv//8C//+O//////////////9y/07//yn0/WUAAFF+SURBVHja7Z2HX9vYtu9NSS9Tz5x2yysxsqUtq1nYYOMY3DCmYyAQIIEESEhCAiRA2sm//tbaktUlS8aA59ynez9nZlLAfL3826vvWLxHn+rUyMjUlOPXXsAzA/+nPVX7707h36j26s8T672XtDb1t5HZFrDq6u8vvn/9+vXeS3wYeIbg/7Tn5TT80j34ze8vfl9tvSfV2ZG/Ta39f9DtGM+OvNX+dQv4vn+isU2lUkzrGTIf7RdSDP3N6ekn7199f7Gl/e23I7M9Rrt3QK89G9Gscuv3719f32txpGwZzYqHPJ7WL7f+6Ot7X5//ruGeGnm29v9BOwX5mSbC39+jEafs+HSInqQZN3hmaHr6/XdNwp/1imz3AOgpzZK3XoAQG+rAMA7G3vbs+yDt1181JdG/wf9o0KAXOuTXVpg62xZwUyCiPagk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";
+
+  // Logo di layar pembuka
+  var svg = document.getElementById("openingLogo");
+  if (svg) {
+    var img = document.createElement("img");
+    img.id = "openingLogo"; img.className = "opening-logo"; img.alt = "Logo SIJ";
+    img.style.padding = "0"; img.src = LOGO;
+    svg.replaceWith(img);
+  }
+
+  // Ganti logo lama (SVG) di header, pengaturan, dan struk.
+  // Logo yang Anda unggah sendiri lewat Pengaturan tidak diubah.
+  function perbaiki() {
+    document.querySelectorAll("#headerLogo, #settingLogoPreview, .receipt-kop img").forEach(function (el) {
+      if ((el.getAttribute("src") || "").indexOf("data:image/svg+xml") === 0) el.src = LOGO;
+    });
+  }
+  new MutationObserver(perbaiki).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+  perbaiki();
+})();
+</script>
+</body>
+</html>
